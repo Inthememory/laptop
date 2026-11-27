@@ -12,6 +12,9 @@ LAPTOP_TOOL_MANAGER="${LAPTOP_TOOL_MANAGER:-asdf}"
 LAPTOP_INSTALL_BREW_PACKAGE="Inthememory/tap/laptop"
 # Auto update brew packages
 # LAPTOP_BREW_AUTOUPDATE="true"
+# Container runtime (docker-desktop, kiri, or orbstack)
+# shellcheck disable=SC2034
+LAPTOP_CONTAINER_RUNTIME="${LAPTOP_CONTAINER_RUNTIME:-orbstack}"
 
 # Handlers
 # Uncomment to override the default handler

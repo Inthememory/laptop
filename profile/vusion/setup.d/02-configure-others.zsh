@@ -15,8 +15,7 @@ if [ "$LAPTOP_DEVCONTAINER" = "false" ];then
   laptop_package_ensure "pack:microsoft"
 
   laptop_package_ensure "cursor"
-  laptop_package_ensure "orbstack"
-  laptop_package_ensure "container"
+  laptop_package_ensure "pack:container"
 
   # Install programs
 
