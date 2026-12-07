@@ -105,19 +105,18 @@ source "$LAPTOP_HOME/lib/package/profile_tool-manager.sh"
   }
   LAPTOP_TOOL_MANAGER="mise"
   laptop_package_ensure__profile:tool-manager
+  laptop_package_ensure__profile:tool-manager profile:tool-manager --status absent
 ) >"$MISE_TEST_PACK_CALLS"
-assert_raises "grep -Fx 'mise --status present' '$MISE_TEST_PACK_CALLS'" 0
-assert_raises "grep -Fx 'asdf --status absent' '$MISE_TEST_PACK_CALLS'" 0
+assert "cat '$MISE_TEST_PACK_CALLS'" $'mise\nmise --status absent'
 
 (
   laptop_package_ensure() {
     printf '%s\n' "$*"
   }
   LAPTOP_TOOL_MANAGER="asdf"
-  laptop_package_ensure__profile:tool-manager
+  laptop_package_ensure__profile:tool-manager profile:tool-manager --status present
 ) >"$MISE_TEST_PACK_CALLS"
-assert_raises "grep -Fx 'asdf --status present' '$MISE_TEST_PACK_CALLS'" 0
-assert_raises "grep -Fx 'mise --status absent' '$MISE_TEST_PACK_CALLS'" 0
+assert "cat '$MISE_TEST_PACK_CALLS'" 'asdf --status present'
 
 source "$LAPTOP_HOME/lib/package/profile_core.sh"
 
@@ -259,5 +258,55 @@ assert_raises "grep -Fx nodejs '$MISE_TEST_PLUGIN_CALLS'" 0
 assert_raises "grep -Fx ruby '$MISE_TEST_PLUGIN_CALLS'" 0
 
 assert_raises "(laptop_package_ensure__mise_test_failure() { return 42; }; laptop_package_ensure mise_test_failure)" 42
+
+source "$LAPTOP_HOME/lib/package/profile_container-runtime.sh"
+(
+  laptop_package_ensure() {
+    printf '%s\n' "$*"
+  }
+  LAPTOP_CONTAINER_RUNTIME="kiri"
+  laptop_package_ensure__profile:container-runtime profile:container-runtime --status absent
+  laptop_package_ensure__profile:container-runtime
+) >"$MISE_TEST_PACK_CALLS"
+assert "cat '$MISE_TEST_PACK_CALLS'" $'kiri --status absent\nkiri'
+
+source "$LAPTOP_HOME/lib/command/cleanup.sh"
+(
+  laptop_log() {
+    :
+  }
+  laptop_command__cleanup_installed() {
+    [[ "$1" == "kiri" || "$1" == "mise" ]]
+  }
+  laptop_package_ensure() {
+    printf '%s\n' "$*"
+  }
+  laptop_confirm() {
+    return 0
+  }
+  LAPTOP_CONTAINER_RUNTIME="docker-desktop"
+  LAPTOP_TOOL_MANAGER="asdf"
+  laptop_command__cleanup_unselected
+) >"$MISE_TEST_CALLS"
+assert "cat '$MISE_TEST_CALLS'" $'kiri --status absent\nmise --status absent'
+
+(
+  laptop_log() {
+    :
+  }
+  laptop_command__cleanup_installed() {
+    [[ "$1" == "kiri" ]]
+  }
+  laptop_package_ensure() {
+    printf '%s\n' "$*"
+  }
+  laptop_confirm() {
+    return 1
+  }
+  LAPTOP_CONTAINER_RUNTIME="docker-desktop"
+  LAPTOP_TOOL_MANAGER="asdf"
+  laptop_command__cleanup_unselected
+) >"$MISE_TEST_CALLS"
+assert_raises "test ! -s '$MISE_TEST_CALLS'" 0
 
 unset -f mise

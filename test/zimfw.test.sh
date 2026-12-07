@@ -19,9 +19,9 @@ assert "(laptop_filter_command_exists() { printf 'zimfw'; }; laptop_xcode_ensure
 
 assert "(laptop_filter_command_exists() { printf 'zinit'; }; laptop_xcode_ensure_license_accepted() { :; }; laptop_zinit_ensure_updated() { printf 'zinit route'; }; laptop_self_command_touch() { :; }; laptop_command__upgrade_run)" "zinit route"
 
-assert "(laptop_filter_command_exists() { printf 'zimfw'; }; laptop_disk_available_space() { printf '100'; }; laptop_step_start() { printf 'start:%s\\n' \"\$1\"; }; laptop_step_eval() { printf 'eval:%s\\n' \"\$1\"; }; laptop_directory_ensure_empty() { :; }; laptop_command__cleanup_result() { :; }; laptop_self_command_touch() { :; }; laptop_command__cleanup_run)" $'start:- Cleanup zimfw\neval:env zsh --login -i -c "zimfw clean"'
+assert "(laptop_filter_command_exists() { printf 'zimfw'; }; laptop_disk_available_space() { printf '100'; }; laptop_step_start() { printf 'start:%s\\n' \"\$1\"; }; laptop_step_eval() { printf 'eval:%s\\n' \"\$1\"; }; laptop_directory_ensure_empty() { :; }; laptop_command__cleanup_unselected() { :; }; laptop_command__cleanup_result() { :; }; laptop_self_command_touch() { :; }; laptop_command__cleanup_run)" $'start:- Cleanup zimfw\neval:env zsh --login -i -c "zimfw clean"'
 
-assert "(laptop_filter_command_exists() { printf 'zinit'; }; laptop_disk_available_space() { printf '100'; }; laptop_step_start() { printf 'start:%s\\n' \"\$1\"; }; laptop_step_eval() { printf 'eval:%s\\n' \"\$1\"; }; laptop_directory_ensure_empty() { :; }; laptop_command__cleanup_result() { :; }; laptop_self_command_touch() { :; }; laptop_command__cleanup_run)" $'start:- Cleanup zinit\neval:env zsh --login -i -c "zinit cclear; zinit delete --clean --quiet --yes"'
+assert "(laptop_filter_command_exists() { printf 'zinit'; }; laptop_disk_available_space() { printf '100'; }; laptop_step_start() { printf 'start:%s\\n' \"\$1\"; }; laptop_step_eval() { printf 'eval:%s\\n' \"\$1\"; }; laptop_directory_ensure_empty() { :; }; laptop_command__cleanup_unselected() { :; }; laptop_command__cleanup_result() { :; }; laptop_self_command_touch() { :; }; laptop_command__cleanup_run)" $'start:- Cleanup zinit\neval:env zsh --login -i -c "zinit cclear; zinit delete --clean --quiet --yes"'
 
 zimfw_startup_smoke_test() {
   local smoke_home
