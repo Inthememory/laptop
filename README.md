@@ -168,6 +168,8 @@ Detect many tools (`brew`, `mise`, `asdf` when installed, etc) and try to free d
 
 For zimfw, this runs `zimfw clean` to remove compiled files and the completion dumpfile. It does not uninstall modules. If zinit is detected instead, it runs `zinit cclear` and `zinit delete --clean`.
 
+Container runtimes (`docker-desktop`, `kiri`, `orbstack`) and tool managers (`asdf`, `mise`) that are installed but not selected by `LAPTOP_CONTAINER_RUNTIME` and `LAPTOP_TOOL_MANAGER` are removed after a confirmation (skipped with `--yes`). `setup` only installs the selected ones.
+
 NPM, docker, mobile development can be quite greedy on disk space. Launch this command regularly to avoid to be out of free disk space.
 
 ### `laptop welcome`

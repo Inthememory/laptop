@@ -10,8 +10,59 @@ laptop_require "laptop_directory_ensure_empty"
 laptop_require "laptop_filter_command_exists"
 laptop_require "laptop_handler_call"
 laptop_require "laptop_self_command_touch"
+laptop_require "laptop_package_ensure"
 
 __LAPTOP_CLEANUP_TOOLS=("brew" "docker" "gem" "npm" "pod" "xcrun" "zimfw" "zinit")
+__LAPTOP_CLEANUP_CONTAINER_RUNTIMES=("docker-desktop" "kiri" "orbstack")
+__LAPTOP_CLEANUP_TOOL_MANAGERS=("asdf" "mise")
+
+# Returns 0 when an alternative container runtime or tool manager is installed
+#
+# Usage:
+#   laptop_command__cleanup_installed <tool>
+#
+laptop_command__cleanup_installed() {
+  case "$1" in
+  docker-desktop) [ "$LAPTOP_PACKAGE_MANAGER" = "brew" ] && brew list --cask docker >/dev/null 2>&1 ;;
+  kiri) [ "$LAPTOP_PACKAGE_MANAGER" = "brew" ] && brew list --cask kiri >/dev/null 2>&1 ;;
+  orbstack) [ "$LAPTOP_PACKAGE_MANAGER" = "brew" ] && brew list --cask orbstack >/dev/null 2>&1 ;;
+  asdf) [ -d "${ASDF_DIR:-$HOME/.asdf}" ] || command -v asdf >/dev/null 2>&1 ;;
+  mise) command -v mise >/dev/null 2>&1 ;;
+  *) return 1 ;;
+  esac
+}
+
+# Remove installed container runtimes and tool managers other than the selected ones (asks for confirmation)
+#
+# Usage:
+#   laptop_command__cleanup_unselected
+#
+laptop_command__cleanup_unselected() {
+  local unselected=()
+  local tool
+  for tool in "${__LAPTOP_CLEANUP_CONTAINER_RUNTIMES[@]}"; do
+    if [ "$tool" != "$LAPTOP_CONTAINER_RUNTIME" ] && laptop_command__cleanup_installed "$tool"; then
+      unselected+=("$tool")
+    fi
+  done
+  for tool in "${__LAPTOP_CLEANUP_TOOL_MANAGERS[@]}"; do
+    if [ "$tool" != "$LAPTOP_TOOL_MANAGER" ] && laptop_command__cleanup_installed "$tool"; then
+      unselected+=("$tool")
+    fi
+  done
+
+  if [ ${#unselected[@]} -eq 0 ]; then
+    return 0
+  fi
+
+  if laptop_confirm "Remove unselected tools (${unselected[*]})? (y/N)"; then
+    for tool in "${unselected[@]}"; do
+      laptop_package_ensure "$tool" --status absent
+    done
+  else
+    laptop_log info "Skipped removal of unselected tools"
+  fi
+}
 
 laptop_command__cleanup_detect() {
   local filtered_commands
@@ -71,6 +122,8 @@ laptop_command__cleanup_run() {
       ;;
     esac
   done
+
+  laptop_command__cleanup_unselected
 
   # Cleanup by directory
   laptop_directory_ensure_empty "$HOME/Library/Developer/Xcode/DerivedData"
