@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # Install programs (non devcontainers only)
-if [ "$LAPTOP_DEVCONTAINER" = "false" ];then
+if [ "$LAPTOP_DEVCONTAINER" = false ]; then
   laptop_package_ensure "pack:social"
   laptop_package_ensure "pack:security"
   laptop_package_ensure "pack:productivity"

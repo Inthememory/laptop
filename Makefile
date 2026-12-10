@@ -2,9 +2,9 @@
 # The following files will be included before
 # 1. Makefile.local (⚠️ This file should never be versioned)
 # 2. Makefile.config
-# 3. .modules/core.mk (default values)
-# 4. .modules/*/module.mk
-include .modules/core.mk
+# 3. .make/core.mk (default values)
+# 4. .make/*/module.mk
+include .make/core.mk
 
 # Set a variable in a file (portable across BSD/GNU sed)
 define set_var
@@ -24,15 +24,13 @@ project-test:
 	$(Q) ./test/suite.sh
 .test:: project-test
 
-.PHONY: project-install
-project-install:
+.install::
 # Install folders
 	$(Q)mkdir -p $(INSTALL_PREFIX)
 	$(Q)cp -r bin lib profile share $(INSTALL_PREFIX)
 # add LAPTOP_HOME to bin/laptop
 	$(Q)$(call set_var,LAPTOP_HOME,$${LAPTOP_HOME:-"$(realpath $(INSTALL_PREFIX))"},$(INSTALL_PREFIX)/bin/laptop)
 	$(Q)$(call set_var,LAPTOP_INSTALL_BREW_PACKAGE,$${LAPTOP_INSTALL_BREW_PACKAGE:-$(INSTALL_BREW_PACKAGE)},$(INSTALL_PREFIX)/bin/laptop)
-.install:: project-install
 
 .PHONY: pull-upstream
 pull-upstream: ## Pull upstream changes from GitHub

@@ -15,8 +15,9 @@ _laptop_completion() {
   local -a subcommands=(cleanup config doctor login self-upgrade setup upgrade welcome help version)
   local -a global_opts=(-h --help -y --yes -v --version --color)
   local -a color_modes=(auto always never)
-  local -a config_actions=(edit path view)
+  local -a config_actions=(edit get list path view)
   local -a config_types=(self asdf git mise npm ssh starship zimfw zsh)
+  local -a config_keys=(profile experimental setup_delay upgrade_delay cleanup_delay uptime_delay)
 
   if [[ "$cur" == --color=* ]]; then
     COMPREPLY=($(compgen -W "--color=auto --color=always --color=never" -- "$cur"))
@@ -68,7 +69,10 @@ _laptop_completion() {
       if ((rel_pos == 1)); then
         COMPREPLY=($(compgen -W "${config_actions[*]}" -- "$cur"))
       elif ((rel_pos == 2)); then
-        COMPREPLY=($(compgen -W "${config_types[*]}" -- "$cur"))
+        case "${words[subcmd_idx+1]}" in
+          get) COMPREPLY=($(compgen -W "${config_keys[*]}" -- "$cur")) ;;
+          edit|path|view) COMPREPLY=($(compgen -W "${config_types[*]}" -- "$cur")) ;;
+        esac
       fi
       ;;
   esac

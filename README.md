@@ -63,7 +63,7 @@ Shell completions are also provided for Bash and Zsh. When installed with `make 
 ### ✅ Customize your laptop tool for your organization
 
 - Built to be easily forked (better for security, so everyone can review the code)
-- Many bash functions for your needs in [`./src/functions`](./src/functions)
+- Many bash functions for your needs in [`lib/function/`](./lib/function/)
 - Multiple configuration profile is possible
 
 ### ✅ Customizable for your needs
@@ -73,6 +73,49 @@ Shell completions are also provided for Bash and Zsh. When installed with `make 
 Although there are some implementation tradeoffs, it should never limit developers to customize their workstation.
 
 ## 🔧 Configuration
+
+### Experimental configuration
+
+Experimental configuration is disabled by default and may change or be removed.
+To opt in, add `experimental = true` to the anonymous section of the laptop
+configuration file (`laptop config edit`), or export `LAPTOP_EXPERIMENTAL=true`
+in your shell.
+
+Enabling the setting only affects features explicitly guarded by profile scripts.
+See the [contribution guide](./CONTRIBUTING.md#configuration-and-experimental-features)
+for how to guard experimental features.
+
+### Configuration overrides
+
+Laptop's own configuration supports these keys:
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `profile` | string | automatic selection or prompt | Active profile |
+| `experimental` | bool | `false` | Enable experimental features/packages |
+| `setup_delay` | int | `2` days | Grace period for a new profile version |
+| `upgrade_delay` | int | `7` days | Upgrade reminder interval |
+| `cleanup_delay` | int | `30` days | Cleanup reminder interval |
+| `uptime_delay` | int | `30` days | Reboot reminder threshold |
+
+Each key can be overridden with the corresponding exported `LAPTOP_<KEY>`
+environment variable. A nonempty environment value takes precedence over the
+configuration file; an empty one falls back to the file or the default.
+
+Run `laptop help config` for details, `laptop config list` for effective values,
+or `laptop config get experimental` for a single value. `laptop config view`
+shows the raw configuration file.
+
+### Runtime environment
+
+`LAPTOP_BOOTSTRAP` enables minimal setup for the initial installation and
+defaults to `false`. `LAPTOP_DEVCONTAINER` overrides automatic devcontainer
+detection. These are environment variables only; `bootstrap` and
+`devcontainer` entries in the laptop configuration file do not control them.
+
+Both accept Git-style booleans such as `true`/`false`, `yes`/`no`, `on`/`off`,
+and numbers. When unset or empty, bootstrap is disabled and devcontainer mode
+is detected automatically.
 
 ### Shell customization
 
@@ -182,12 +225,7 @@ The warning intervals can be customized with `LAPTOP_SETUP_DELAY`, `LAPTOP_UPGRA
 
 ## ⭐️ Contributing
 
-Original repository is hosted at [https://github.com/jpolo](https://github.com/jpolo)
-
-Contributions are welcome especially when :
-
-- adding documentation to the laptop shell library `./src/functions`
-- adding new capabilities / support for the tool
-- reporting / fixing security issues
+Contributions are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup,
+testing, and development guidance.
 
 [Homebrew]: http://brew.sh/

@@ -11,12 +11,13 @@ assert "laptop_self_command_last_completed_delay command_with_config 7" "11"
 # From default
 assert "laptop_self_command_last_completed_delay command_without_config 7" "7"
 
-# From env
-export LAPTOP_COMMAND_WITH_CONFIG_DELAY=5
-assert "laptop_self_command_last_completed_delay command_with_config 7" "5"
+# Allowed environment override
+assert "LAPTOP_UPGRADE_DELAY=5 laptop_self_command_last_completed_delay upgrade 7" "5"
+
+# Unlisted environment variables do not override the config
+assert "LAPTOP_COMMAND_WITH_CONFIG_DELAY=5 laptop_self_command_last_completed_delay command_with_config 7" "11"
 
 # Invalid delay value
-export LAPTOP_INVALID_DELAY=abc
-assert_raises "laptop_self_command_last_completed_delay invalid 7" "1"
+assert_raises "LAPTOP_UPGRADE_DELAY=abc laptop_self_command_last_completed_delay upgrade 7" "1"
 
 

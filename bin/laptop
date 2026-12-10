@@ -26,7 +26,7 @@ LAPTOP_INSTALL_BREW_PACKAGE=${LAPTOP_INSTALL_BREW_PACKAGE:-""}
 
 # Load laptop library
 LAPTOP_LIB_DIR=${LAPTOP_LIB_DIR:-"$LAPTOP_HOME/lib"}
-source "$LAPTOP_LIB_DIR/init.sh"
+source "$LAPTOP_LIB_DIR/init.sh" || exit $?
 laptop_require "laptop_color_mode"
 laptop_require "laptop_die"
 laptop_require "laptop_function_exists"
@@ -38,6 +38,8 @@ cd "$HOME" || exit 1
 
 ###   cleanup: empty cache and prune unused resources
 ###   config edit <config_type> : edit the configuration file (default: self)
+###   config get <key> : print an effective laptop configuration value
+###   config list : list effective laptop configuration values
 ###   config path <config_type> : print the configuration file path (default: self)
 ###   config view <config_type> : view the configuration file (default: self)
 ###   doctor: show laptop version, update status and environment health
@@ -90,13 +92,13 @@ _laptop_command_load() {
 ###     - A full git url (ex: https://github.com/jpolo/laptop.git)
 ###   LAPTOP_PROFILE: current profile to use for the configure sub command
 ###     the profile source must be available at `$LAPTOP_HOME/profile/$LAPTOP_PROFILE/profile.sh`
+###   LAPTOP_EXPERIMENTAL: opt in to experimental profile configuration (default: false)
 
 # Parse global options and subcommand
 LAPTOP_YES=false
 LAPTOP_HELP=false
 LAPTOP_SUBCOMMAND=""
 LAPTOP_ARGS=()
-LAPTOP_BOOTSTRAP=${LAPTOP_BOOTSTRAP:-false}
 
 while [[ $# -gt 0 ]]; do
   case $1 in

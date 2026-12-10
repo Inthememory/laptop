@@ -11,5 +11,5 @@ laptop_env_reload() {
     source "$HOME/.profile"
   fi
   # shellcheck disable=SC1091
-  source "$LAPTOP_HOME/lib/env.sh"
+  source "$LAPTOP_HOME/lib/env.sh" || return $?
 }

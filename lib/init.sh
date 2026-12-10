@@ -17,7 +17,7 @@ laptop_require "laptop_profile_load"
 laptop_require "laptop_source_all"
 
 # Reload environment
-laptop_env_reload
+laptop_env_reload || return $?
 
 # Source global functions
 if [ "$LAPTOP_SOURCE_ALL" = true ]; then
