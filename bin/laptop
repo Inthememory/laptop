@@ -38,6 +38,8 @@ cd "$HOME" || exit 1
 
 ###   cleanup: empty cache and prune unused resources
 ###   config edit <config_type> : edit the configuration file (default: self)
+###   config get <key> : print an effective laptop configuration value
+###   config list : list effective laptop configuration values
 ###   config path <config_type> : print the configuration file path (default: self)
 ###   config view <config_type> : view the configuration file (default: self)
 ###   doctor: show laptop version, update status and environment health

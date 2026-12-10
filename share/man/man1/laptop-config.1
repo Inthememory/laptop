@@ -1,16 +1,29 @@
 ." Manpage for laptop-config
 .TH LAPTOP-CONFIG 1 "December 2025" "1.0" "Laptop Config Subcommand Manual"
 .SH NAME
-laptop-config \- View, edit, or print configuration file paths
+laptop-config \- Inspect and edit configuration
 .SH SYNOPSIS
 .B laptop config
-\fIaction\fR [\fIconfig_type\fR]
+\fBget\fR \fIkey\fR
+.br
+.B laptop config list
+.br
+.B laptop config
+{\fBview\fR|\fBedit\fR|\fBpath\fR} [\fIconfig_type\fR]
 .SH DESCRIPTION
-The config subcommand allows you to view, edit, or print paths for various configuration files used by the laptop tool and related applications. The default config type is "self" if not specified.
+The config subcommand shows effective laptop settings or manages configuration
+files used by laptop and related applications.
+The default file type is "self" if not specified.
 .SH ACTIONS
 .TP
+.B get \fIkey\fR
+Print the effective value of a built-in laptop configuration key.
+.TP
+.B list
+Print all built-in laptop configuration keys and effective values as key=value.
+.TP
 .B view \fIconfig_type\fR
-Display the contents of the specified configuration file.
+Display the raw contents of the specified configuration file.
 .TP
 .B edit \fIconfig_type\fR
 Open the specified configuration file in your default editor (defined by $EDITOR).
@@ -23,6 +36,40 @@ Print the resolved path of the specified configuration file.
 The laptop tool's own configuration file ($LAPTOP_USER_CONFIG_FILE).
 Values such as experimental, bootstrap, devcontainer, and setup_delay can be set in its anonymous section.
 Nonempty LAPTOP_ environment variables take precedence only for profile, experimental, bootstrap, devcontainer, setup_delay, upgrade_delay, cleanup_delay, and uptime_delay.
+.SH LAPTOP CONFIGURATION KEYS
+Each key is read from its nonempty LAPTOP_<KEY> environment variable, the laptop
+configuration file, or its default, in that order.
+Empty environment variables fall back; empty INI values are preserved.
+.TP
+.B profile
+String. Active profile; selected automatically when only the default is
+available, otherwise prompted if not configured.
+.TP
+.B experimental
+Boolean. Enable experimental features. Default: false.
+.TP
+.B bootstrap
+Boolean. Run minimal setup. Default: false.
+.TP
+.B devcontainer
+Boolean. Enable devcontainer behavior. Default: automatically detected.
+.TP
+.B setup_delay
+Non-negative integer in days. Grace period after a new profile version is seen.
+Default: 2.
+.TP
+.B upgrade_delay
+Non-negative integer in days. Upgrade reminder interval. Default: 7.
+.TP
+.B cleanup_delay
+Non-negative integer in days. Cleanup reminder interval. Default: 30.
+.TP
+.B uptime_delay
+Non-negative integer in days. Reboot reminder threshold. Default: 30.
+.PP
+Boolean values accept Git-style true/false, yes/no, on/off, and numbers.
+Integers accept Git-style numeric syntax, including k, m, and g suffixes.
+.SH OTHER CONFIGURATION TYPES
 .TP
 .B asdf
 Shared tool versions file ($HOME/.tool-versions), compatible with mise and asdf.
@@ -48,6 +95,12 @@ Zimfw module configuration file ($ZIM_CONFIG_FILE or $XDG_CONFIG_HOME/zim/zimrc)
 .B zsh
 Zsh shell configuration file ($XDG_CONFIG_HOME/zsh/init).
 .SH EXAMPLES
+.TP
+.B laptop config list
+List effective laptop configuration values.
+.TP
+.B laptop config get experimental
+Print whether experimental configuration is enabled.
 .TP
 .B laptop config view
 View the laptop configuration file (default).

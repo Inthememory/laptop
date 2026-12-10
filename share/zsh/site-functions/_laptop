@@ -2,12 +2,13 @@
 # shellcheck disable=SC2148
 
 _laptop() {
-  local -a subcommands global_opts color_modes config_actions config_types
+  local -a subcommands global_opts color_modes config_actions config_types config_keys
   subcommands=(cleanup config doctor login self-upgrade setup upgrade welcome help version)
   global_opts=(-h --help -y --yes -v --version --color)
   color_modes=(auto always never)
-  config_actions=(edit path view)
+  config_actions=(edit get list path view)
   config_types=(self asdf git mise npm ssh starship zimfw zsh)
+  config_keys=(profile experimental bootstrap devcontainer setup_delay upgrade_delay cleanup_delay uptime_delay)
 
   local cur_word="${words[CURRENT]}"
 
@@ -64,7 +65,10 @@ _laptop() {
       if ((rel_pos == 1)); then
         compadd -a config_actions
       elif ((rel_pos == 2)); then
-        compadd -a config_types
+        case "${words[cmd_index+1]}" in
+          get) compadd -a config_keys ;;
+          edit|path|view) compadd -a config_types ;;
+        esac
       fi
       ;;
   esac

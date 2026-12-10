@@ -86,14 +86,26 @@ for how to guard experimental features.
 
 ### Configuration overrides
 
-The keys `profile`, `experimental`, `bootstrap`, `devcontainer`, `setup_delay`,
-`upgrade_delay`, `cleanup_delay`, and `uptime_delay` can be overridden with the
-corresponding exported `LAPTOP_<KEY>` environment variable. A nonempty
-environment value takes precedence over the configuration file; an empty one
-falls back to the file or the default. Boolean settings accept Git-style values
-such as `true`/`false`, `yes`/`no`, `on`/`off`, and numbers. Integer settings
-accept Git-style numeric syntax, including `k`, `m`, and `g` suffixes. When
-`devcontainer` is not configured, laptop detects it automatically.
+Laptop's own configuration supports these keys:
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `profile` | string | automatic selection or prompt | Active profile |
+| `experimental` | bool | `false` | Enable experimental features/packages |
+| `bootstrap` | bool | `false` | Run minimal setup |
+| `devcontainer` | bool | auto-detected | Enable devcontainer behavior |
+| `setup_delay` | int | `2` days | Grace period for a new profile version |
+| `upgrade_delay` | int | `7` days | Upgrade reminder interval |
+| `cleanup_delay` | int | `30` days | Cleanup reminder interval |
+| `uptime_delay` | int | `30` days | Reboot reminder threshold |
+
+Each key can be overridden with the corresponding exported `LAPTOP_<KEY>`
+environment variable. A nonempty environment value takes precedence over the
+configuration file; an empty one falls back to the file or the default.
+
+Run `laptop help config` for details, `laptop config list` for effective values,
+or `laptop config get experimental` for a single value. `laptop config view`
+shows the raw configuration file.
 
 ### Shell customization
 
