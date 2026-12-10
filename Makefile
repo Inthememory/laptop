@@ -24,8 +24,7 @@ project-test:
 	$(Q) ./test/suite.sh
 .test:: project-test
 
-.PHONY: install
-install: ## Install laptop configuration
+.install::
 # Install folders
 	$(Q)mkdir -p $(INSTALL_PREFIX)
 	$(Q)cp -r bin lib profile share $(INSTALL_PREFIX)
