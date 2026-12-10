@@ -8,12 +8,12 @@ laptop_require "laptop_die"
 laptop_require "laptop_setup_steps"
 laptop_require "laptop_self_ensure_profile_updated"
 laptop_require "laptop_self_command_touch"
-laptop_require "laptop_self_config_get"
+laptop_require "laptop_parse_value"
 
 laptop_command__setup_run() {
   local bootstrap devcontainer
-  bootstrap="$(laptop_self_config_get bootstrap --type=bool --default=false)" || return $?
-  devcontainer="$(laptop_self_config_get devcontainer --type=bool --default=false)" || return $?
+  bootstrap="$(laptop_parse_value bool "${LAPTOP_BOOTSTRAP:-false}" "environment variable LAPTOP_BOOTSTRAP")" || return $?
+  devcontainer="$(laptop_parse_value bool "${LAPTOP_DEVCONTAINER:-false}" "environment variable LAPTOP_DEVCONTAINER")" || return $?
 
   # Bootstrap
   laptop_handler_call "setup_bootstrap"
@@ -29,8 +29,8 @@ laptop_command__setup_run() {
 
 laptop_command__setup() {
   local bootstrap devcontainer
-  bootstrap="$(laptop_self_config_get bootstrap --type=bool --default=false)" || return $?
-  devcontainer="$(laptop_self_config_get devcontainer --type=bool --default=false)" || return $?
+  bootstrap="$(laptop_parse_value bool "${LAPTOP_BOOTSTRAP:-false}" "environment variable LAPTOP_BOOTSTRAP")" || return $?
+  devcontainer="$(laptop_parse_value bool "${LAPTOP_DEVCONTAINER:-false}" "environment variable LAPTOP_DEVCONTAINER")" || return $?
 
   laptop_handler_call "logo"
   laptop_self_check_version

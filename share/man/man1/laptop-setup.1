@@ -53,7 +53,11 @@ Set to "true" to run in bootstrap mode (minimal setup). Default: false (complete
 .B LAPTOP_DEVCONTAINER
 Indicates if running inside a devcontainer (Docker).
 .PP
-Both settings accept Git-style booleans: true, yes, on, or nonzero numbers enable; false, no, off, or zero disable. Text values are case-insensitive. Invalid values are rejected. Unset or empty environment variables fall back to the laptop configuration file; when devcontainer is not configured, it is detected automatically.
+Both environment variables accept Git-style booleans: true, yes, on, or nonzero
+numbers enable; false, no, off, or zero disable. Text values are
+case-insensitive. Invalid values are rejected. When unset or empty, bootstrap
+defaults to false and devcontainer mode is detected automatically. Values in the
+laptop configuration file do not control these variables.
 .SH EXAMPLES
 .TP
 .B laptop setup

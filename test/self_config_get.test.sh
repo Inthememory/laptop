@@ -33,8 +33,8 @@ assert_raises "_test_self_config_get missing_setting" 1
 assert_raises "LAPTOP_MISSING_SETTING=from-env _test_self_config_get missing_setting" 1
 assert "LAPTOP_PROFILE=from-env _test_self_config_get profile" "from-env"
 assert "LAPTOP_EXPERIMENTAL=from-env _test_self_config_get experimental" "from-env"
-assert "LAPTOP_BOOTSTRAP=from-env _test_self_config_get bootstrap" "from-env"
-assert "LAPTOP_DEVCONTAINER=from-env _test_self_config_get devcontainer" "from-env"
+assert "LAPTOP_BOOTSTRAP=from-env _test_self_config_get bootstrap" "yes"
+assert "LAPTOP_DEVCONTAINER=from-env _test_self_config_get devcontainer" "off"
 assert "LAPTOP_SETUP_DELAY=from-env _test_self_config_get setup_delay" "from-env"
 assert "LAPTOP_UPGRADE_DELAY=from-env _test_self_config_get upgrade_delay" "from-env"
 assert "LAPTOP_CLEANUP_DELAY=from-env _test_self_config_get cleanup_delay" "from-env"
@@ -83,7 +83,7 @@ config_init_dir="$TEST_TMP_DIR/self-config-init"
 mkdir -p "$config_init_dir/laptop"
 cp "$TEST_SELF_CONFIG_FILE" "$config_init_dir/laptop/config.ini"
 # shellcheck disable=SC2016
-config_init_probe='source "$LAPTOP_HOME/lib/init.sh" || exit $?; printf "%s|%s|%s|" "$LAPTOP_EXPERIMENTAL" "$LAPTOP_DEVCONTAINER" "$LAPTOP_SETUP_DELAY"; laptop_self_config_get bootstrap --type=bool --default=false'
-assert "env -u LAPTOP_EXPERIMENTAL -u LAPTOP_DEVCONTAINER -u LAPTOP_SETUP_DELAY -u LAPTOP_BOOTSTRAP XDG_CONFIG_HOME='$config_init_dir' LAPTOP_SOURCE_ALL=false bash -c '$config_init_probe'" "true|false|4|true"
-assert "env -u LAPTOP_EXPERIMENTAL -u LAPTOP_DEVCONTAINER -u LAPTOP_SETUP_DELAY -u LAPTOP_BOOTSTRAP XDG_CONFIG_HOME='$config_init_dir' LAPTOP_SOURCE_ALL=false zsh -c '$config_init_probe'" "true|false|4|true"
-assert "env -u LAPTOP_DEVCONTAINER -u LAPTOP_SETUP_DELAY -u LAPTOP_BOOTSTRAP LAPTOP_EXPERIMENTAL=off XDG_CONFIG_HOME='$config_init_dir' LAPTOP_SOURCE_ALL=false bash -c '$config_init_probe'" "false|false|4|true"
+config_init_probe='source "$LAPTOP_HOME/lib/init.sh" || exit $?; printf "%s|%s|%s" "$LAPTOP_EXPERIMENTAL" "$LAPTOP_DEVCONTAINER" "$LAPTOP_SETUP_DELAY"'
+assert "env -u LAPTOP_EXPERIMENTAL -u LAPTOP_SETUP_DELAY LAPTOP_DEVCONTAINER=no XDG_CONFIG_HOME='$config_init_dir' LAPTOP_SOURCE_ALL=false bash -c '$config_init_probe'" "true|false|4"
+assert "env -u LAPTOP_EXPERIMENTAL -u LAPTOP_SETUP_DELAY LAPTOP_DEVCONTAINER=no XDG_CONFIG_HOME='$config_init_dir' LAPTOP_SOURCE_ALL=false zsh -c '$config_init_probe'" "true|false|4"
+assert "env -u LAPTOP_SETUP_DELAY LAPTOP_DEVCONTAINER=no LAPTOP_EXPERIMENTAL=off XDG_CONFIG_HOME='$config_init_dir' LAPTOP_SOURCE_ALL=false bash -c '$config_init_probe'" "false|false|4"

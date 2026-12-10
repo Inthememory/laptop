@@ -34,8 +34,11 @@ Print the resolved path of the specified configuration file.
 .TP
 .B self
 The laptop tool's own configuration file ($LAPTOP_USER_CONFIG_FILE).
-Values such as experimental, bootstrap, devcontainer, and setup_delay can be set in its anonymous section.
-Nonempty LAPTOP_ environment variables take precedence only for profile, experimental, bootstrap, devcontainer, setup_delay, upgrade_delay, cleanup_delay, and uptime_delay.
+Values such as experimental and setup_delay can be set in its anonymous section.
+Nonempty LAPTOP_ environment variables take precedence only for profile,
+experimental, setup_delay, upgrade_delay, cleanup_delay, and uptime_delay.
+Bootstrap and devcontainer are environment-only; see
+.BR laptop-setup (1).
 .SH LAPTOP CONFIGURATION KEYS
 Each key is read from its nonempty LAPTOP_<KEY> environment variable, the laptop
 configuration file, or its default, in that order.
@@ -47,12 +50,6 @@ available, otherwise prompted if not configured.
 .TP
 .B experimental
 Boolean. Enable experimental features. Default: false.
-.TP
-.B bootstrap
-Boolean. Run minimal setup. Default: false.
-.TP
-.B devcontainer
-Boolean. Enable devcontainer behavior. Default: automatically detected.
 .TP
 .B setup_delay
 Non-negative integer in days. Grace period after a new profile version is seen.

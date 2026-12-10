@@ -4,6 +4,7 @@
 
 laptop_require "laptop_xdg_dir"
 laptop_require "laptop_self_config_get"
+laptop_require "laptop_parse_value"
 
 if [ -z "${LAPTOP_HOME}" ]; then
   echo "LAPTOP_HOME variable is required"
@@ -33,10 +34,10 @@ export LAPTOP_USER_CONFIG_FILE="$LAPTOP_USER_CONFIG_DIR/config.ini"
 export LAPTOP_DEVCONTAINER LAPTOP_EXPERIMENTAL LAPTOP_PROFILE
 export LAPTOP_SETUP_DELAY LAPTOP_UPGRADE_DELAY LAPTOP_CLEANUP_DELAY LAPTOP_UPTIME_DELAY
 
-# Resolve devcontainer mode, detecting it when not configured.
-_laptop_devcontainer_status=0
-LAPTOP_DEVCONTAINER="$(laptop_self_config_get devcontainer --type=bool)" || _laptop_devcontainer_status=$?
-if [ "$_laptop_devcontainer_status" -eq 1 ]; then
+# Resolve devcontainer mode from the environment, or detect it when unset.
+if [ -n "${LAPTOP_DEVCONTAINER:-}" ]; then
+  LAPTOP_DEVCONTAINER="$(laptop_parse_value bool "$LAPTOP_DEVCONTAINER" "environment variable LAPTOP_DEVCONTAINER")" || return $?
+else
   if [[ "$(whoami)" = "vscode" ]]; then
     LAPTOP_DEVCONTAINER="true"
   elif [ -f "/.dockerenv" ]; then
@@ -46,11 +47,8 @@ if [ "$_laptop_devcontainer_status" -eq 1 ]; then
   else
     LAPTOP_DEVCONTAINER="false"
   fi
-elif [ "$_laptop_devcontainer_status" -ne 0 ]; then
-  return "$_laptop_devcontainer_status"
 fi
 export LAPTOP_DEVCONTAINER
-unset _laptop_devcontainer_status
 
 # Detect sudo
 export LAPTOP_SUDO=true

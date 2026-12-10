@@ -1,10 +1,7 @@
 #!/usr/bin/env zsh
 
-laptop_require "laptop_self_config_get"
-laptop_devcontainer="$(laptop_self_config_get devcontainer --type=bool --default=false)" || return $?
-
 # Install programs (non devcontainers only)
-if [ "$laptop_devcontainer" = false ]; then
+if [ "$LAPTOP_DEVCONTAINER" = false ]; then
   laptop_package_ensure "pack:social"
   laptop_package_ensure "pack:security"
   laptop_package_ensure "pack:productivity"

@@ -92,8 +92,6 @@ Laptop's own configuration supports these keys:
 | --- | --- | --- | --- |
 | `profile` | string | automatic selection or prompt | Active profile |
 | `experimental` | bool | `false` | Enable experimental features/packages |
-| `bootstrap` | bool | `false` | Run minimal setup |
-| `devcontainer` | bool | auto-detected | Enable devcontainer behavior |
 | `setup_delay` | int | `2` days | Grace period for a new profile version |
 | `upgrade_delay` | int | `7` days | Upgrade reminder interval |
 | `cleanup_delay` | int | `30` days | Cleanup reminder interval |
@@ -106,6 +104,17 @@ configuration file; an empty one falls back to the file or the default.
 Run `laptop help config` for details, `laptop config list` for effective values,
 or `laptop config get experimental` for a single value. `laptop config view`
 shows the raw configuration file.
+
+### Runtime environment
+
+`LAPTOP_BOOTSTRAP` enables minimal setup for the initial installation and
+defaults to `false`. `LAPTOP_DEVCONTAINER` overrides automatic devcontainer
+detection. These are environment variables only; `bootstrap` and
+`devcontainer` entries in the laptop configuration file do not control them.
+
+Both accept Git-style booleans such as `true`/`false`, `yes`/`no`, `on`/`off`,
+and numbers. When unset or empty, bootstrap is disabled and devcontainer mode
+is detected automatically.
 
 ### Shell customization
 

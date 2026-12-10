@@ -12,7 +12,7 @@ _test_config_setup_run() (
 )
 
 config_setup_file="$TEST_TMP_DIR/config-setup.ini"
-printf 'bootstrap=yes\n' >"$config_setup_file"
+printf 'bootstrap=yes\ndevcontainer=invalid\n' >"$config_setup_file"
 _test_config_setup_from_ini() (
   unset LAPTOP_BOOTSTRAP
   export LAPTOP_USER_CONFIG_FILE="$config_setup_file"
@@ -23,9 +23,30 @@ _test_config_setup_from_ini() (
 assert "LAPTOP_BOOTSTRAP=1 LAPTOP_DEVCONTAINER=false _test_config_setup_run" "setup_bootstrap\nsetup_shell\ntouch"
 assert "LAPTOP_BOOTSTRAP=0 LAPTOP_DEVCONTAINER=false _test_config_setup_run" "setup_bootstrap\nsetup_shell\nupdate\nsteps\ntouch"
 assert "LAPTOP_BOOTSTRAP=yes LAPTOP_DEVCONTAINER=false _test_config_setup_run" "setup_bootstrap\nsetup_shell\ntouch"
-assert "_test_config_setup_from_ini" "setup_bootstrap\nsetup_shell\ntouch"
+assert "_test_config_setup_from_ini" "setup_bootstrap\nsetup_shell\nupdate\nsteps\ntouch"
+assert "LAPTOP_BOOTSTRAP='' LAPTOP_DEVCONTAINER=false _test_config_setup_run" "setup_bootstrap\nsetup_shell\nupdate\nsteps\ntouch"
+assert "LAPTOP_BOOTSTRAP=2 LAPTOP_DEVCONTAINER=false _test_config_setup_run" "setup_bootstrap\nsetup_shell\ntouch"
 assert_raises "LAPTOP_BOOTSTRAP=maybe LAPTOP_DEVCONTAINER=false _test_config_setup_run" 2
 assert_raises "LAPTOP_BOOTSTRAP=false LAPTOP_DEVCONTAINER=maybe _test_config_setup_run" 2
+assert_raises "LAPTOP_BOOTSTRAP=2147483648 LAPTOP_DEVCONTAINER=false _test_config_setup_run" 2
+assert "LAPTOP_BOOTSTRAP=maybe LAPTOP_DEVCONTAINER=false _test_config_setup_run 2>&1" "Invalid bool value for environment variable LAPTOP_BOOTSTRAP: maybe"
+assert_raises "laptop_parse_value bool" 2
+assert_raises "laptop_parse_value unsupported value test" 2
+
+config_runtime_dir="$TEST_TMP_DIR/config-runtime"
+config_runtime_empty_dir="$TEST_TMP_DIR/config-runtime-empty"
+mkdir -p "$config_runtime_dir/laptop" "$config_runtime_empty_dir"
+printf 'bootstrap=yes\ndevcontainer=invalid\n' >"$config_runtime_dir/laptop/config.ini"
+# shellcheck disable=SC2016
+config_runtime_probe='source "$LAPTOP_HOME/lib/init.sh" || exit $?; printf "%s\n" "$LAPTOP_DEVCONTAINER"'
+for config_runtime_shell in bash zsh; do
+  config_detected="$(env -u LAPTOP_DEVCONTAINER XDG_CONFIG_HOME="$config_runtime_empty_dir" LAPTOP_SOURCE_ALL=false "$config_runtime_shell" -c "$config_runtime_probe")"
+  assert "env -u LAPTOP_DEVCONTAINER XDG_CONFIG_HOME='$config_runtime_dir' LAPTOP_SOURCE_ALL=false '$config_runtime_shell' -c '$config_runtime_probe'" "$config_detected"
+  assert "LAPTOP_DEVCONTAINER='' XDG_CONFIG_HOME='$config_runtime_dir' LAPTOP_SOURCE_ALL=false '$config_runtime_shell' -c '$config_runtime_probe'" "$config_detected"
+  assert "LAPTOP_DEVCONTAINER=on XDG_CONFIG_HOME='$config_runtime_dir' LAPTOP_SOURCE_ALL=false '$config_runtime_shell' -c '$config_runtime_probe'" "true"
+  assert "LAPTOP_DEVCONTAINER=off XDG_CONFIG_HOME='$config_runtime_dir' LAPTOP_SOURCE_ALL=false '$config_runtime_shell' -c '$config_runtime_probe'" "false"
+  assert_raises "LAPTOP_DEVCONTAINER=invalid XDG_CONFIG_HOME='$config_runtime_dir' LAPTOP_SOURCE_ALL=false '$config_runtime_shell' -c '$config_runtime_probe'" 2
+done
 
 # The probes expand variables in the child Zsh, not in this test shell.
 # shellcheck disable=SC2016

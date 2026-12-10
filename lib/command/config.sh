@@ -6,7 +6,7 @@ laptop_require "laptop_self_command_last_completed_delay"
 laptop_require "laptop_xdg_dir"
 
 _laptop_command__config_keys() {
-  printf '%s\n' profile experimental bootstrap devcontainer \
+  printf '%s\n' profile experimental \
     setup_delay upgrade_delay cleanup_delay uptime_delay
 }
 
@@ -16,8 +16,7 @@ _laptop_command__config_get() {
 
   case "$key" in
   profile) printf '%s\n' "$LAPTOP_PROFILE" ;;
-  devcontainer) printf '%s\n' "$LAPTOP_DEVCONTAINER" ;;
-  experimental | bootstrap)
+  experimental)
     laptop_self_config_get "$key" --type=bool --default=false
     ;;
   setup_delay | upgrade_delay | cleanup_delay | uptime_delay)

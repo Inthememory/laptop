@@ -17,7 +17,7 @@ _laptop_completion() {
   local -a color_modes=(auto always never)
   local -a config_actions=(edit get list path view)
   local -a config_types=(self asdf git mise npm ssh starship zimfw zsh)
-  local -a config_keys=(profile experimental bootstrap devcontainer setup_delay upgrade_delay cleanup_delay uptime_delay)
+  local -a config_keys=(profile experimental setup_delay upgrade_delay cleanup_delay uptime_delay)
 
   if [[ "$cur" == --color=* ]]; then
     COMPREPLY=($(compgen -W "--color=auto --color=always --color=never" -- "$cur"))

@@ -86,6 +86,9 @@ INI key, then the default. The [README](./README.md#configuration-overrides)
 lists the allowed overrides. Other keys come from the INI file or default;
 `tools.channel`, for example, addresses a section.
 
+`LAPTOP_BOOTSTRAP` and `LAPTOP_DEVCONTAINER` are environment-only controls,
+not self-configuration keys. See the [runtime environment](./README.md#runtime-environment).
+
 The default type is `string`. Missing keys without a default return status 1;
 invalid types or values return status 2 and report an error. Empty INI values are
 preserved. Boolean values use Git conventions (`true`/`false`, `yes`/`no`,
