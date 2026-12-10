@@ -71,6 +71,9 @@ export LAPTOP_COLOR=${LAPTOP_COLOR:-false}
 # Source all functions mode (set to false for performances)
 export LAPTOP_SOURCE_ALL=${LAPTOP_SOURCE_ALL:-false}
 
+# Opt in to experimental configuration
+export LAPTOP_EXPERIMENTAL=${LAPTOP_EXPERIMENTAL:-false}
+
 # Initialize command completed default delays
 export LAPTOP_SETUP_DELAY=${LAPTOP_SETUP_DELAY:-"2"}
 export LAPTOP_UPGRADE_DELAY=${LAPTOP_UPGRADE_DELAY:-"7"}

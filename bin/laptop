@@ -90,6 +90,7 @@ _laptop_command_load() {
 ###     - A full git url (ex: https://github.com/jpolo/laptop.git)
 ###   LAPTOP_PROFILE: current profile to use for the configure sub command
 ###     the profile source must be available at `$LAPTOP_HOME/profile/$LAPTOP_PROFILE/profile.sh`
+###   LAPTOP_EXPERIMENTAL: opt in to experimental profile configuration (default: false)
 
 # Parse global options and subcommand
 LAPTOP_YES=false

@@ -73,6 +73,55 @@ Although there are some implementation tradeoffs, it should never limit develope
 
 ## 🔧 Configuration
 
+### Experimental configuration
+
+Experimental configuration is disabled by default and may change or be removed.
+To opt in, add `export LAPTOP_EXPERIMENTAL=true` to
+`$XDG_CONFIG_HOME/zsh/profile` (normally `~/.config/zsh/profile`) and start a
+new shell. An example is included in the template for new installations;
+existing files are not overwritten. Alternatively, set the environment variable
+when running a command.
+
+Profile scripts can use the predicate to choose between configurations:
+
+```shell
+laptop_require "laptop_experimental_enabled"
+
+if laptop_experimental_enabled; then
+  # Experimental configuration
+else
+  case $? in
+    1) : # Stable configuration
+       ;;
+    *) exit 2 ;;
+  esac
+fi
+```
+
+The predicate uses the boolean values and exit statuses described below.
+Enabling the setting only affects features explicitly guarded by profile scripts.
+
+### Shell boolean helper
+
+Use `laptop_is_true` to interpret a value as a shell condition:
+
+```shell
+laptop_require "laptop_is_true"
+if laptop_is_true "$value"; then
+  # Value is true
+else
+  case $? in
+    1) echo "Value is false" ;;
+    *) exit 2 ;;
+  esac
+fi
+```
+
+`true` or `1` returns status 0. `false`, `0`, or an empty or omitted value
+returns status 1. Text comparisons are case-insensitive. Other values, including
+`yes`, `no`, and whitespace, print an error to stderr and return status 2. Check
+the status in the `else` branch to distinguish invalid input from false.
+
 ### Shell customization
 
 <details>
