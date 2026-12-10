@@ -62,7 +62,7 @@ Shell completions are also provided for Bash and Zsh. When installed with `make 
 ### ✅ Customize your laptop tool for your organization
 
 - Built to be easily forked (better for security, so everyone can review the code)
-- Many bash functions for your needs in [`./src/functions`](./src/functions)
+- Many bash functions for your needs in [`lib/function/`](./lib/function/)
 - Multiple configuration profile is possible
 
 ### ✅ Customizable for your needs
@@ -80,45 +80,20 @@ To opt in, add `experimental = true` to the anonymous section of the laptop
 configuration file (`laptop config edit`), or export `LAPTOP_EXPERIMENTAL=true`
 in your shell.
 
-Profile scripts can resolve the setting and use it as a shell condition:
-
-```shell
-laptop_require "laptop_self_config_get"
-
-experimental="$(laptop_self_config_get experimental --type=bool --default=false)" || exit $?
-if [ "$experimental" = true ]; then
-  # Experimental configuration
-else
-  # Stable configuration
-fi
-```
-
 Enabling the setting only affects features explicitly guarded by profile scripts.
+See the [contribution guide](./CONTRIBUTING.md#configuration-and-experimental-features)
+for how to guard experimental features.
 
-### Resolving configuration
+### Configuration overrides
 
-`laptop_self_config_get <key> [--type=string|bool|int] [--default=<value>]`
-resolves an allowed, nonempty exported `LAPTOP_<KEY>` environment variable,
-then the INI key, then the supplied default. Environment overrides are allowed
-for `profile`, `experimental`, `bootstrap`, `devcontainer`, `setup_delay`,
-`upgrade_delay`, `cleanup_delay`, and `uptime_delay`. Other keys are read from
-INI or the default only; for example, `tools.channel` addresses an INI section.
-For example:
-
-```shell
-delay="$(laptop_self_config_get setup_delay --type=int --default=2)" || exit $?
-```
-
-The default type is `string`. Missing keys without a default return status 1;
-invalid types or values return status 2 and report an error. Empty INI values are
-preserved; empty environment variables fall back to the INI or default. Boolean
-values follow Git's conventions (`true`/`false`, `yes`/`no`, `on`/`off`, and
-numbers) and are printed as `true` or `false`. Integers use Git-style numeric
-syntax, including `k`, `m`, and `g` suffixes. A valid value always returns status
-0, including `false`.
-
-The `bootstrap`, `devcontainer`, and `experimental` settings use this resolution.
-When `devcontainer` is not configured, laptop detects it automatically.
+The keys `profile`, `experimental`, `bootstrap`, `devcontainer`, `setup_delay`,
+`upgrade_delay`, `cleanup_delay`, and `uptime_delay` can be overridden with the
+corresponding exported `LAPTOP_<KEY>` environment variable. A nonempty
+environment value takes precedence over the configuration file; an empty one
+falls back to the file or the default. Boolean settings accept Git-style values
+such as `true`/`false`, `yes`/`no`, `on`/`off`, and numbers. Integer settings
+accept Git-style numeric syntax, including `k`, `m`, and `g` suffixes. When
+`devcontainer` is not configured, laptop detects it automatically.
 
 ### Shell customization
 
@@ -228,13 +203,8 @@ The warning intervals can be customized with `LAPTOP_SETUP_DELAY`, `LAPTOP_UPGRA
 
 ## ⭐️ Contributing
 
-Original repository is hosted at [https://github.com/jpolo](https://github.com/jpolo)
-
-Contributions are welcome especially when :
-
-- adding documentation to the laptop shell library `./src/functions`
-- adding new capabilities / support for the tool
-- reporting / fixing security issues
+Contributions are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup,
+testing, and development guidance.
 
 ## 🩷 Funding
 
