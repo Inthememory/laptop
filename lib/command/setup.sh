@@ -9,7 +9,6 @@ laptop_require "laptop_setup_steps"
 laptop_require "laptop_self_ensure_profile_updated"
 laptop_require "laptop_self_command_touch"
 laptop_require "laptop_self_config_get"
-laptop_require "laptop_is_true"
 
 laptop_command__setup_run() {
   local bootstrap devcontainer
@@ -20,7 +19,7 @@ laptop_command__setup_run() {
   laptop_handler_call "setup_bootstrap"
   laptop_handler_call "setup_shell"
 
-  if ! laptop_is_true "$bootstrap"; then
+  if [ "$bootstrap" = false ]; then
     laptop_self_ensure_profile_updated
     laptop_setup_steps
   fi
@@ -46,7 +45,7 @@ laptop_command__setup() {
   fi
 
   # Ask confirmation
-  if laptop_is_true "$bootstrap"; then
+  if [ "$bootstrap" = true ]; then
     laptop_log info "  Install Mode: ${color_config}bootstrap${NORMAL} ${DIM}(only laptop and zshrc)${NORMAL}"
   else
     laptop_log info "  Install Mode: ${color_config}complete${NORMAL} ${DIM}(complete installation)${NORMAL}"

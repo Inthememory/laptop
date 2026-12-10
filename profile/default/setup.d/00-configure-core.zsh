@@ -1,7 +1,6 @@
 #!/usr/bin/env zsh
 
 laptop_require "laptop_self_config_get"
-laptop_require "laptop_is_true"
 laptop_devcontainer="$(laptop_self_config_get devcontainer --type=bool --default=false)" || return $?
 
 laptop_package_ensure "config:os-recommended"
@@ -16,12 +15,12 @@ laptop_package_ensure "pack:kube-utils"
 laptop_package_ensure "pack:cloud-utils"
 
 # Configure git
-if ! laptop_is_true "$laptop_devcontainer"; then
+if [ "$laptop_devcontainer" = false ]; then
   laptop_package_ensure "config:git-recommended"
 fi
 
 # Configure ssh
-if ! laptop_is_true "$laptop_devcontainer"; then
+if [ "$laptop_devcontainer" = false ]; then
   # Configure ssh
   laptop_package_ensure "config:ssh-recommended"
 fi

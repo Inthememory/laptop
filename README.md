@@ -84,10 +84,9 @@ Profile scripts can resolve the setting and use it as a shell condition:
 
 ```shell
 laptop_require "laptop_self_config_get"
-laptop_require "laptop_is_true"
 
 experimental="$(laptop_self_config_get experimental --type=bool --default=false)" || exit $?
-if laptop_is_true "$experimental"; then
+if [ "$experimental" = true ]; then
   # Experimental configuration
 else
   # Stable configuration
@@ -120,29 +119,6 @@ syntax, including `k`, `m`, and `g` suffixes. A valid value always returns statu
 
 The `bootstrap`, `devcontainer`, and `experimental` settings use this resolution.
 When `devcontainer` is not configured, laptop detects it automatically.
-
-### Shell boolean helper
-
-Use `laptop_is_true` to interpret a value as a shell condition:
-
-```shell
-laptop_require "laptop_is_true"
-if laptop_is_true "$value"; then
-  # Value is true
-else
-  case $? in
-    1) echo "Value is false" ;;
-    *) exit 2 ;;
-  esac
-fi
-```
-
-`true` or `1` returns status 0. `false`, `0`, or an empty or omitted value
-returns status 1. Text comparisons are case-insensitive. Other values, including
-`yes`, `no`, and whitespace, print an error to stderr and return status 2. Check
-the status in the `else` branch to distinguish invalid input from false. The
-typed configuration getter normalizes Git-style booleans before they reach this
-helper.
 
 ### Shell customization
 
