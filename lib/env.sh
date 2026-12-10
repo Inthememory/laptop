@@ -29,18 +29,28 @@ export LAPTOP_USER_STATE_DIR="$(laptop_xdg_dir state)/$LAPTOP_APP_NAME"
 # Laptop configuration file
 export LAPTOP_USER_CONFIG_FILE="$LAPTOP_USER_CONFIG_DIR/config.ini"
 
-# Detect dev container
-if [ -z "$LAPTOP_DEVCONTAINER" ]; then
+# Preserve shell-local overrides when the environment is sourced.
+export LAPTOP_DEVCONTAINER LAPTOP_EXPERIMENTAL LAPTOP_PROFILE
+export LAPTOP_SETUP_DELAY LAPTOP_UPGRADE_DELAY LAPTOP_CLEANUP_DELAY LAPTOP_UPTIME_DELAY
+
+# Resolve devcontainer mode, detecting it when not configured.
+_laptop_devcontainer_status=0
+LAPTOP_DEVCONTAINER="$(laptop_self_config_get devcontainer --type=bool)" || _laptop_devcontainer_status=$?
+if [ "$_laptop_devcontainer_status" -eq 1 ]; then
   if [[ "$(whoami)" = "vscode" ]]; then
-    export LAPTOP_DEVCONTAINER="true"
+    LAPTOP_DEVCONTAINER="true"
   elif [ -f "/.dockerenv" ]; then
-    export LAPTOP_DEVCONTAINER="true"
+    LAPTOP_DEVCONTAINER="true"
   elif [ -f "/proc/self/cgroup" ]; then
-    export LAPTOP_DEVCONTAINER="true"
+    LAPTOP_DEVCONTAINER="true"
   else
-    export LAPTOP_DEVCONTAINER="false"
+    LAPTOP_DEVCONTAINER="false"
   fi
+elif [ "$_laptop_devcontainer_status" -ne 0 ]; then
+  return "$_laptop_devcontainer_status"
 fi
+export LAPTOP_DEVCONTAINER
+unset _laptop_devcontainer_status
 
 # Detect sudo
 export LAPTOP_SUDO=true
@@ -72,13 +82,15 @@ export LAPTOP_COLOR=${LAPTOP_COLOR:-false}
 export LAPTOP_SOURCE_ALL=${LAPTOP_SOURCE_ALL:-false}
 
 # Opt in to experimental configuration
-export LAPTOP_EXPERIMENTAL=${LAPTOP_EXPERIMENTAL:-false}
+LAPTOP_EXPERIMENTAL="$(laptop_self_config_get experimental --type=bool --default=false)" || return $?
+export LAPTOP_EXPERIMENTAL
 
 # Initialize command completed default delays
-export LAPTOP_SETUP_DELAY=${LAPTOP_SETUP_DELAY:-"2"}
-export LAPTOP_UPGRADE_DELAY=${LAPTOP_UPGRADE_DELAY:-"7"}
-export LAPTOP_CLEANUP_DELAY=${LAPTOP_CLEANUP_DELAY:-"30"}
-export LAPTOP_UPTIME_DELAY=${LAPTOP_UPTIME_DELAY:-"30"}
+LAPTOP_SETUP_DELAY="$(laptop_self_config_get setup_delay --default=2)" || return $?
+LAPTOP_UPGRADE_DELAY="$(laptop_self_config_get upgrade_delay --default=7)" || return $?
+LAPTOP_CLEANUP_DELAY="$(laptop_self_config_get cleanup_delay --default=30)" || return $?
+LAPTOP_UPTIME_DELAY="$(laptop_self_config_get uptime_delay --default=30)" || return $?
+export LAPTOP_SETUP_DELAY LAPTOP_UPGRADE_DELAY LAPTOP_CLEANUP_DELAY LAPTOP_UPTIME_DELAY
 
 # Detect screen size
 if [ -z "${COLUMNS}" ]; then
@@ -94,7 +106,8 @@ _LAPTOP_STEP_STATUS_COLUMN=$((COLUMNS - 8))
 _LAPTOP_SET_COL="\\033[${_LAPTOP_STEP_STATUS_COLUMN}G"
 
 # Default environment variables
-export LAPTOP_PROFILE=${LAPTOP_PROFILE:-$(laptop_self_config_get "profile")}
+LAPTOP_PROFILE="$(laptop_self_config_get profile --default=)" || return $?
+export LAPTOP_PROFILE
 
 # Disable welcome message to avoid extra output during script execution
 export ZSH_WELCOME_MESSAGE_ENABLED=false

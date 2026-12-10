@@ -76,30 +76,50 @@ Although there are some implementation tradeoffs, it should never limit develope
 ### Experimental configuration
 
 Experimental configuration is disabled by default and may change or be removed.
-To opt in, add `export LAPTOP_EXPERIMENTAL=true` to
-`$XDG_CONFIG_HOME/zsh/profile` (normally `~/.config/zsh/profile`) and start a
-new shell. An example is included in the template for new installations;
-existing files are not overwritten. Alternatively, set the environment variable
-when running a command.
+To opt in, add `experimental = true` to the anonymous section of the laptop
+configuration file (`laptop config edit`), or export `LAPTOP_EXPERIMENTAL=true`
+in your shell.
 
-Profile scripts can use the predicate to choose between configurations:
+Profile scripts can resolve the setting and use it as a shell condition:
 
 ```shell
-laptop_require "laptop_experimental_enabled"
+laptop_require "laptop_self_config_get"
+laptop_require "laptop_is_true"
 
-if laptop_experimental_enabled; then
+experimental="$(laptop_self_config_get experimental --type=bool --default=false)" || exit $?
+if laptop_is_true "$experimental"; then
   # Experimental configuration
 else
-  case $? in
-    1) : # Stable configuration
-       ;;
-    *) exit 2 ;;
-  esac
+  # Stable configuration
 fi
 ```
 
-The predicate uses the boolean values and exit statuses described below.
 Enabling the setting only affects features explicitly guarded by profile scripts.
+
+### Resolving configuration
+
+`laptop_self_config_get <key> [--type=string|bool|int] [--default=<value>]`
+resolves an allowed, nonempty exported `LAPTOP_<KEY>` environment variable,
+then the INI key, then the supplied default. Environment overrides are allowed
+for `profile`, `experimental`, `bootstrap`, `devcontainer`, `setup_delay`,
+`upgrade_delay`, `cleanup_delay`, and `uptime_delay`. Other keys are read from
+INI or the default only; for example, `tools.channel` addresses an INI section.
+For example:
+
+```shell
+delay="$(laptop_self_config_get setup_delay --type=int --default=2)" || exit $?
+```
+
+The default type is `string`. Missing keys without a default return status 1;
+invalid types or values return status 2 and report an error. Empty INI values are
+preserved; empty environment variables fall back to the INI or default. Boolean
+values follow Git's conventions (`true`/`false`, `yes`/`no`, `on`/`off`, and
+numbers) and are printed as `true` or `false`. Integers use Git-style numeric
+syntax, including `k`, `m`, and `g` suffixes. A valid value always returns status
+0, including `false`.
+
+The `bootstrap`, `devcontainer`, and `experimental` settings use this resolution.
+When `devcontainer` is not configured, laptop detects it automatically.
 
 ### Shell boolean helper
 
@@ -120,7 +140,9 @@ fi
 `true` or `1` returns status 0. `false`, `0`, or an empty or omitted value
 returns status 1. Text comparisons are case-insensitive. Other values, including
 `yes`, `no`, and whitespace, print an error to stderr and return status 2. Check
-the status in the `else` branch to distinguish invalid input from false.
+the status in the `else` branch to distinguish invalid input from false. The
+typed configuration getter normalizes Git-style booleans before they reach this
+helper.
 
 ### Shell customization
 

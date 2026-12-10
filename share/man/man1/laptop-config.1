@@ -21,6 +21,8 @@ Print the resolved path of the specified configuration file.
 .TP
 .B self
 The laptop tool's own configuration file ($LAPTOP_USER_CONFIG_FILE).
+Values such as experimental, bootstrap, devcontainer, and setup_delay can be set in its anonymous section.
+Nonempty LAPTOP_ environment variables take precedence only for profile, experimental, bootstrap, devcontainer, setup_delay, upgrade_delay, cleanup_delay, and uptime_delay.
 .TP
 .B asdf
 Shared tool versions file ($HOME/.tool-versions), compatible with mise and asdf.
