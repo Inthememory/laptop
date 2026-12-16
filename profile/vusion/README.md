@@ -21,6 +21,7 @@ Programming language :
   - ✅ Plugin Python
   - ✅ Plugin Terraform
   - ✅ Plugin Cocoapods
+- Experimental: with `experimental = true` (or `LAPTOP_EXPERIMENTAL=true`), [mise] replaces asdf and installs the same `.tool-versions` tools
 
 Code Editor :
 
@@ -34,6 +35,7 @@ Misc :
 - `~/Captures` folder to manage screen shots and screen captures
 
 [asdf-vm]: https://github.com/asdf-vm/asdf
+[mise]: https://mise.jdx.dev/
 [Git]: https://git-scm.com/
 [GitHub CLI]: https://cli.github.com/
 [Starship]: https://starship.rs
