@@ -30,11 +30,14 @@ Code Editor :
 
 Misc :
 
+- [OrbStack] container runtime
+- Experimental: with `experimental = true` (or `LAPTOP_EXPERIMENTAL=true`), Kiri replaces OrbStack
 - [Watchman] for watching for filesystem events
 - `~/Code` folder to clone all repositories / organize projects
 - `~/Captures` folder to manage screen shots and screen captures
 
 [asdf-vm]: https://github.com/asdf-vm/asdf
+[OrbStack]: https://orbstack.dev/
 [mise]: https://mise.jdx.dev/
 [Git]: https://git-scm.com/
 [GitHub CLI]: https://cli.github.com/

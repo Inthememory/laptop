@@ -13,17 +13,19 @@ printf 'laptop_require "laptop_self_config_get"\nvalue="$(laptop_self_config_get
 assert "LAPTOP_SOURCE_ALL=false LAPTOP_EXPERIMENTAL=on laptop_shell_exec zsh '$TEST_TMP_DIR/experimental-step.zsh'" "enabled"
 assert "LAPTOP_SOURCE_ALL=false LAPTOP_EXPERIMENTAL=no laptop_shell_exec zsh '$TEST_TMP_DIR/experimental-step.zsh'" "disabled"
 
-# vusion stays on asdf until experimental replaces it with mise.
-# An explicit LAPTOP_TOOL_MANAGER still wins. The default profile stays on mise.
+# vusion stays on asdf and orbstack until experimental replaces them with mise
+# and kiri. Explicit LAPTOP_TOOL_MANAGER and LAPTOP_CONTAINER_RUNTIME values win.
+# The default profile stays on mise and kiri.
 # shellcheck disable=SC2016
-_experimental_tool_manager_probe='source "$LAPTOP_HOME/lib/init.sh" || exit $?; printf %s "$LAPTOP_TOOL_MANAGER"'
-for _experimental_tool_manager_shell in bash zsh; do
-  assert "env -u LAPTOP_TOOL_MANAGER -u LAPTOP_EXPERIMENTAL LAPTOP_PROFILE=vusion LAPTOP_SOURCE_ALL=false '$_experimental_tool_manager_shell' -c '$_experimental_tool_manager_probe'" "asdf"
-  assert "env -u LAPTOP_TOOL_MANAGER LAPTOP_EXPERIMENTAL=on LAPTOP_PROFILE=vusion LAPTOP_SOURCE_ALL=false '$_experimental_tool_manager_shell' -c '$_experimental_tool_manager_probe'" "mise"
-  assert "LAPTOP_TOOL_MANAGER=asdf LAPTOP_EXPERIMENTAL=on LAPTOP_PROFILE=vusion LAPTOP_SOURCE_ALL=false '$_experimental_tool_manager_shell' -c '$_experimental_tool_manager_probe'" "asdf"
-  assert "env -u LAPTOP_TOOL_MANAGER -u LAPTOP_EXPERIMENTAL LAPTOP_PROFILE=default LAPTOP_SOURCE_ALL=false '$_experimental_tool_manager_shell' -c '$_experimental_tool_manager_probe'" "mise"
+_experimental_profile_probe='source "$LAPTOP_HOME/lib/init.sh" || exit $?; printf "%s %s" "$LAPTOP_TOOL_MANAGER" "$LAPTOP_CONTAINER_RUNTIME"'
+for _experimental_profile_shell in bash zsh; do
+  assert "env -u LAPTOP_TOOL_MANAGER -u LAPTOP_CONTAINER_RUNTIME -u LAPTOP_EXPERIMENTAL LAPTOP_PROFILE=vusion LAPTOP_SOURCE_ALL=false '$_experimental_profile_shell' -c '$_experimental_profile_probe'" "asdf orbstack"
+  assert "env -u LAPTOP_TOOL_MANAGER -u LAPTOP_CONTAINER_RUNTIME LAPTOP_EXPERIMENTAL=on LAPTOP_PROFILE=vusion LAPTOP_SOURCE_ALL=false '$_experimental_profile_shell' -c '$_experimental_profile_probe'" "mise kiri"
+  assert "LAPTOP_TOOL_MANAGER=asdf env -u LAPTOP_CONTAINER_RUNTIME LAPTOP_EXPERIMENTAL=on LAPTOP_PROFILE=vusion LAPTOP_SOURCE_ALL=false '$_experimental_profile_shell' -c '$_experimental_profile_probe'" "asdf kiri"
+  assert "env -u LAPTOP_TOOL_MANAGER LAPTOP_CONTAINER_RUNTIME=orbstack LAPTOP_EXPERIMENTAL=on LAPTOP_PROFILE=vusion LAPTOP_SOURCE_ALL=false '$_experimental_profile_shell' -c '$_experimental_profile_probe'" "mise orbstack"
+  assert "env -u LAPTOP_TOOL_MANAGER -u LAPTOP_CONTAINER_RUNTIME -u LAPTOP_EXPERIMENTAL LAPTOP_PROFILE=default LAPTOP_SOURCE_ALL=false '$_experimental_profile_shell' -c '$_experimental_profile_probe'" "mise kiri"
 done
-unset _experimental_tool_manager_probe _experimental_tool_manager_shell
+unset _experimental_profile_probe _experimental_profile_shell
 
 # A non-zero return from profile.sh aborts initialization in bash and zsh.
 _experimental_broken_dir="$TEST_TMP_DIR/experimental-broken-profile"
